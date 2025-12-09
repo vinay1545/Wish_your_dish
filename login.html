@@ -1,0 +1,35 @@
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - Wish Your Dish</title>
+  <link rel="stylesheet" href="proj.css" />
+</head>
+<body>
+  <div class="auth-container">
+    <h2>Login</h2>
+    <input type="email" id="loginEmail" placeholder="Email" required />
+    <input type="password" id="loginPassword" placeholder="Password" required />
+    <button id="loginBtn">Login</button>
+    <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
+    <p><a href="index.html">Continue as Guest</a></p>
+  </div>
+
+  <script type="module">
+    import { handleLogin } from "./jsfiles/auth.js";
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      handleLogin(email, password);
+    });
+  </script>
+</body>
+</html>
+

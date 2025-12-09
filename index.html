@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wish Your Dish</title>
+  <link rel="stylesheet" href="proj.css" />
+</head>
+<body>
+
+  <!--  Navigation Bar -->
+ <nav class="navbar">
+  <div class="logo">
+    <img src="https://png.pngtree.com/png-clipart/20220705/original/pngtree-fast-food-logo-png-image_8330083.png" alt="Logo">
+    <span>Wish Your Dish</span>
+  </div>
+
+  <ul>
+<li onclick="goHome()">Home</li>
+    <li onclick="toggleCategoryOptions()">Category ▾</li>
+    <li onclick="toggleCuisineOptions()">Cuisine ▾</li>
+    <li id="favMenu" onclick="loadFavorites()">Favorites</li>
+    <li id="cartMenu" onclick="viewCart()" class="cart-icon">
+      🛒 <span id="cartCount">0</span>
+    </li>
+  </ul>
+
+  <button id="loginBtn" onclick="window.location.href='login.html'">Login</button>
+  <button id="logoutBtn">Logout</button>
+</nav>
+
+
+<div id="categoryOptions" class="filter-panel hidden"></div>
+
+<!-- Hidden filter containers -->
+<div class="filter-panel hidden" id="categoryOptions">
+  <button onclick="filterByCategory('Beef')">Beef</button>
+  <button onclick="filterByCategory('Seafood')">Seafood</button>
+  <button onclick="filterByCategory('Dessert')">Dessert</button>
+  <button onclick="filterByCategory('Chicken')">Chicken</button>
+</div>
+
+<div class="filter-panel hidden" id="cuisineOptions">
+  <button onclick="filterByArea('Indian')">Indian</button>
+  <button onclick="filterByArea('Italian')">Italian</button>
+  <button onclick="filterByArea('Mexican')">Mexican</button>
+  <button onclick="filterByArea('Chinese')">Chinese</button>
+</div>
+
+</nav>
+
+<div id="welcomeUser" class="welcome-container"></div>
+
+
+
+  <!--  Search & Recipe Container -->
+  <div class="container">
+  <div class="home-header">
+    <h1>Wish Your Dish</h1>
+    <p class="subtitle">Discover random dishes or search for your favourites.</p>
+  </div>
+
+  <div class="search-row">
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="Search recipes by name..."
+    />
+  </div>
+ <div id="loadingMessage" class="hidden">Loading...</div>
+
+  <div id="recipeContainer" class="recipe-list"></div>
+</div>
+
+
+ 
+
+  <!-- ✅ Pagination Controls -->
+  <div id="paginationControls" class="pagination hidden">
+    <button id="prevPageBtn">Prev</button>
+    <span id="pageInfo"></span>
+    <button id="nextPageBtn">Next</button>
+  </div>
+</div>
+
+
+  <!--  Recipe Modal -->
+  <div id="recipeModal" class="modal hidden">
+  <div class="modal-content">
+    <span id="closeModal" class="close">&times;</span>
+
+    <div class="modal-header">
+      <img id="modalImg" src="" alt="" />
+      <div class="modal-title-block">
+        <h2 id="modalTitle"></h2>
+        <p id="modalMeta"></p>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-section">
+        <h3>Ingredients</h3>
+        <ul id="modalIngredients"></ul>
+      </div>
+      <div class="modal-section">
+        <h3>Instructions</h3>
+        <p id="modalInstructions"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <!--  Cart Modal -->
+  <div id="cartModal" class="modal hidden">
+    <div class="modal-content">
+      <span id="closeCartModal" class="close">&times;</span>
+      <h2>Your Cart</h2>
+      <div id="cartList" class="cart-list"></div>
+      <button onclick="checkoutCart()">Checkout</button>
+    </div>
+  </div>
+
+  <!--  Toast Notification Container -->
+<div id="toastContainer" class="toast-container"></div>
+
+  <!--  JS Modules -->
+  <script  type="module" src="jsfiles/api.js"></script>
+  <script type="module" src="jsfiles/firebase.js"></script>
+  <script type="module" src="jsfiles/auth.js"></script>
+  <script type="module" src="jsfiles/cart.js"></script>
+  <script type="module" src="jsfiles/dom.js"></script>
+  <script type="module" src="jsfiles/events.js"></script>
+  <script type="module" src="jsfiles/main.js"></script>
+  <script type="'module" src="login.html"></script>
+
+  <!--  Guest Access Handling -->
+  <script type="module">
+  import { auth } from "./jsfiles/firebase.js";
+  import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { showToast } from "./jsfiles/utils.js"; //  Correct Import
+onAuthStateChanged(auth, (user) => {
+  const welcomeDiv = document.getElementById("welcomeUser");
+
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const favMenu = document.getElementById("favMenu");
+  const cartMenu = document.getElementById("cartMenu");
+
+  if (user) {
+    // Logged-in user
+    sessionStorage.setItem("userLoggedIn", "true");
+    sessionStorage.removeItem("guest");
+
+    const displayName = user.displayName || user.email;
+    if (welcomeDiv) welcomeDiv.textContent = `Welcome, ${displayName}`;
+
+    // Show logout, favorites, and cart
+    logoutBtn.style.display = "inline-block";
+    favMenu.style.display = "inline-block";
+    cartMenu.style.display = "inline-block";
+
+    // Hide login for logged-in users
+    loginBtn.style.display = "none";
+
+  } else {
+    // Guest user
+    sessionStorage.setItem("guest", "true");
+    sessionStorage.removeItem("userLoggedIn");
+
+    if (welcomeDiv) welcomeDiv.textContent = `Welcome, Guest`;
+
+    // Hide logout, favorites, and cart for guests
+    logoutBtn.style.display = "none";
+    favMenu.style.display = "none";
+    cartMenu.style.display = "none";
+
+    // Show login button
+    loginBtn.style.display = "inline-block";
+  }
+});
+
+
+
+
+
+  //  Fix Logout + Toast
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    signOut(auth).then(() => {
+      showToast("Logged out.");
+      sessionStorage.clear();
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    });
+  });
+
+
+  </script>
+
+
+
+<script>
+  function toggleCategoryOptions() {
+    const el = document.getElementById("categoryOptions");
+    el.classList.toggle("hidden");
+    document.getElementById("cuisineOptions").classList.add("hidden");
+  }
+
+  function toggleCuisineOptions() {
+    const el = document.getElementById("cuisineOptions");
+    el.classList.toggle("hidden");
+    document.getElementById("categoryOptions").classList.add("hidden");
+  }
+</script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up - Wish Your Dish</title>
+  <link rel="stylesheet" href="proj.css" />
+</head>
+<body>
+  <div class="auth-container">
+    <h2>Sign Up</h2>
+    <input type="text" id="nameInput" placeholder="Enter your name" required />
+
+    <input type="email" id="signupEmail" placeholder="Email" required />
+    <input type="password" id="signupPassword" placeholder="Password" required />
+    <input type="password" id="confirmPassword" placeholder="Confirm Password" required />
+    <button id="signupBtn">Sign Up</button>
+    <p>Already have an account? <a href="login.html">Login</a></p>
+    <p><a href="index.html">Continue as Guest</a></p>
+  </div>
+
+  <script type="module">
+    import { handleSignup } from "./jsfiles/auth.js";
+
+    document.getElementById("signupBtn").addEventListener("click", () => {
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      handleSignup(email, password, confirmPassword);
+    });
+  </script>
+
+  <!-- Toast Container -->
+<div id="toastContainer" class="toast-container"></div>
+
+</body>
+</html>
